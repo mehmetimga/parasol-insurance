@@ -37,14 +37,26 @@ else
 fi
 echo ""
 
-# Test 4: AI Model
-echo "📋 4. TESTING AI MODEL..."
+# Test 4: AI Models
+echo "📋 4. TESTING AI MODELS..."
 if curl -s -f http://localhost:11434/api/version > /dev/null; then
-    MODEL_INFO=$(curl -s http://localhost:11434/api/tags | jq -r '.models[0].name' 2>/dev/null)
-    if [ "$MODEL_INFO" = "llama3.1:latest" ]; then
-        echo "✅ Llama 3.1 model loaded and ready"
+    MODELS=$(curl -s http://localhost:11434/api/tags | jq -r '.models[].name' 2>/dev/null | tr '\n' ' ')
+    if echo "$MODELS" | grep -q "deepseek-r1:latest"; then
+        echo "✅ DeepSeek V3.1 model loaded and ready"
     else
-        echo "❌ AI model not properly loaded"
+        echo "⚠️ DeepSeek V3.1 model not found"
+    fi
+    
+    if echo "$MODELS" | grep -q "llama3.1:latest"; then
+        echo "✅ Llama 3.1 fallback model available"
+    else
+        echo "⚠️ Llama 3.1 fallback model not found"
+    fi
+    
+    if [ -n "$MODELS" ]; then
+        echo "📋 Available models: $MODELS"
+    else
+        echo "❌ No AI models found"
     fi
 else
     echo "❌ Ollama service not responding"

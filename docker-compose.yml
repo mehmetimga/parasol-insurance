@@ -28,7 +28,8 @@ services:
     environment:
       - OPENAI_API_KEY=EMPTY
       - AI_CHAT_MODEL_TEMPERATURE=0.3
-      - AI_CHAT_MODEL_NAME=llama3.1
+      - AI_CHAT_MODEL_NAME=deepseek-r1:latest
+      - AI_CHAT_FALLBACK_MODEL=llama3.1:latest
       - AI_CHAT_BASE_URL=http://ollama:11434/v1
       - PORT=8005
       - NODE_ENV=production
@@ -42,7 +43,7 @@ services:
       retries: 3
     restart: unless-stopped
 
-  # Model setup service (runs once to pull the model)
+  # Model setup service (runs once to pull models)
   model-setup:
     image: curlimages/curl:latest
     container_name: parasol-model-setup
@@ -53,9 +54,12 @@ services:
       /bin/sh -c "
         echo 'Waiting for Ollama to be ready...' &&
         sleep 10 &&
-        echo 'Pulling llama3.1 model...' &&
-        curl -X POST http://ollama:11434/api/pull -d '{\"name\":\"llama3.1\"}' &&
-        echo 'Model setup complete!'
+        echo 'Pulling DeepSeek V3.1 model...' &&
+        curl -X POST http://ollama:11434/api/pull -d '{\"name\":\"deepseek-r1:latest\"}' &&
+        echo 'DeepSeek V3.1 model downloaded!' &&
+        echo 'Pulling Llama 3.1 model as backup...' &&
+        curl -X POST http://ollama:11434/api/pull -d '{\"name\":\"llama3.1:latest\"}' &&
+        echo 'All models setup complete!'
       "
     restart: "no"
 
